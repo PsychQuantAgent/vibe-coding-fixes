@@ -62,6 +62,19 @@ matchesCodeRequirement: SecStaticCodeCheckValidity() ... from <程式路徑> : i
 codesign --force --options runtime --identifier MyServer --sign "<Developer ID>" <程式路徑>
 ```
 
+**發布前先檢查**：拿上一版的簽章要求去驗新版，跟 macOS 比對的方式相同。
+
+```bash
+REQ=$(codesign -dr - <上一版> 2>/dev/null | sed -n 's/^# *//; s/^designated => //p')
+codesign --verify -R="$REQ" <新版> && echo "授權會保留" || echo "身分變了：使用者要移除舊條目再重新加入"
+```
+
+- 通過：使用者更新之後，原本的授權還有效。
+- 失敗：先停下來。真的要換身分，就在發布說明寫清楚使用者要做的步驟。
+- 上一版是 ad-hoc 簽章時一定會失敗，那是第一次換成正式簽章，免不了要重新授權一次。
+
+**安裝時不要重簽**：把下載的正式版複製到別處之後，不要再跑 `codesign --force --sign -`。那會把開發者簽章換成 ad-hoc，身分就沒了。
+
 ## 走錯過的路
 
 - **看到開關是開的，就認定授權沒問題。** 那一列認的是以前的程式，畫面看不出來。
@@ -73,5 +86,7 @@ codesign --force --options runtime --identifier MyServer --sign "<Developer ID>"
 - 2026-12-24，macOS 27.4，che-apple-mail-mcp 6.2.0，「完全取用磁碟」。授權記的識別碼是 `com.psychquant.che-apple-mail-mcp`，裝的程式是 `CheAppleMailMCP`，簽章的人相同。日誌是 `status: -67050`，結果 `Denied`。
 - 移除舊的那一列並重新加入之後，同一個檔案由 DENIED 變成 GRANTED，檔案本身沒有改過。
 - 查過的正式版（2.17.0、2.27.0、2.28.0、3.0.0、4.0.0、5.0.0、6.0.0、6.1.0、6.2.0）識別碼都是 `CheAppleMailMCP`。
+- 發布前的檢查，用同一個 server 的正式版試過：6.1.0 → 6.2.0 通過；2.12.0（ad-hoc）→ 2.17.0 失敗；把 6.2.0 改用別的識別碼重簽，也失敗。
 - 沒有驗證：只把開關關掉再打開夠不夠；「輔助使用」與「自動化」的情形；舊識別碼是哪個版本留下的，沒有查出來。
+- 部署工具要加上這個檢查：[che-plugin-devtools#107](https://github.com/PsychQuant/che-plugin-devtools/issues/107)。server 的說明文字：[che-apple-mail-mcp#861](https://github.com/PsychQuant/che-apple-mail-mcp/issues/861)。
 - 行事曆上看過同樣的比對失敗：[che-ical-mcp#154](https://github.com/PsychQuant/che-ical-mcp/issues/154)。診斷步驟：[mcp-tcc](https://github.com/PsychQuant/psychquant-claude-plugins/tree/main/plugins/mcp-tcc)。
