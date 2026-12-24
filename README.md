@@ -9,6 +9,7 @@
 | 症狀 | 原因 |
 |---|---|
 | [`Accessibility is not granted`：MCP server 在背景 session 裡不能操作視窗](fixes/macos-accessibility-background-session.md) | macOS 看的是「負責的程式」，授權給了別的程式就沒有用 |
+| [`Full Disk Access: DENIED`：系統設定裡的開關是開的，MCP server 還是被拒絕](fixes/macos-tcc-switch-on-still-denied.md) | 授權認的是舊的簽章，檔案換過之後就比對不上 |
 | [`The job was not started because recent account payments have failed`：GitHub Actions 的 CI 每次都是紅的](fixes/github-actions-job-never-started.md) | GitHub 沒有執行那個 job，結果跟程式對錯無關 |
 
 ## 怎麼找
