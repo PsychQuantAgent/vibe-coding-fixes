@@ -12,6 +12,7 @@
 | [`Full Disk Access: DENIED`：系統設定裡的開關是開的，MCP server 還是被拒絕](fixes/macos-tcc-switch-on-still-denied.md) | 授權認的是舊的簽章，檔案換過之後就比對不上 |
 | [`phase=notEntitled`：程式要求了「輔助使用」權限，macOS 卻不跳視窗](fixes/macos-accessibility-request-no-dialog.md) | macOS 27.3 之後不再替一般程式跳這個視窗，要從系統設定的「最近要求」加入 |
 | [`The job was not started because recent account payments have failed`：GitHub Actions 的 CI 每次都是紅的](fixes/github-actions-job-never-started.md) | GitHub 沒有執行那個 job，結果跟程式對錯無關 |
+| [MCP 工具有 `confirm` 參數，AI 自己填 `true` 就執行了](fixes/mcp-consent-answered-by-model.md) | 參數都是 AI 填的。要由 server 用 elicitation 問，答案才不經過 AI |
 
 ## 怎麼找
 
