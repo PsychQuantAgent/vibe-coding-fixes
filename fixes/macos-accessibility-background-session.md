@@ -45,7 +45,7 @@ clang -o who who.c
 
 ## 解法
 
-**馬上能用**：打開「系統設定 → 隱私權與安全性 → 輔助使用」，把上面量到的程式加進去並打開。這次的例子裡，server 不必重開就生效。
+**馬上能用**：打開「系統設定 → 隱私權與安全性 → 輔助使用」，把上面量到的程式加進去並打開。macOS 27.3 之後程式要求權限時不會跳視窗，加入的步驟見[這一題](macos-accessibility-request-no-dialog.md)。這次的例子裡，server 不必重開就生效。
 
 **根本的做法**：讓 server 啟動時自己成為負責的程式，授權就只要給它一次，不受 session 啟動方式影響。做法是以 `responsibility_spawnattrs_setdisclaim` 加上 `POSIX_SPAWN_SETEXEC` 重新執行自己。[che-ical-mcp](https://github.com/PsychQuant/che-ical-mcp) 的 `SelfDisclaim.swift` 有完整實作，包括避免無限重新執行，以及啟動它的程式已經有可用的授權時就保留。
 
@@ -59,5 +59,6 @@ clang -o who who.c
 
 - 2026-12-23，macOS 27.4，Claude Code 2.1.355 與 2.1.356。同一台機器上執行中的 35 個 `CheAppleMailMCP`，負責的程式是 server 自己的有 26 個、Claude Code 6 個、終端機 host 3 個。
 - 授權前後，同一個執行中的 server 由 denied 變成 granted；另外以 disclaim 方式啟動同一個程式，也由 denied 變成 granted，表示授權記在 server 自己身上。
-- 沒有驗證：根本的做法用在「輔助使用」上（che-ical-mcp 用在行事曆與提醒事項）；更新 server 或 macOS 之後授權是否保留；其他 macOS 版本。
+- 2027-01-01，macOS 27.4：根本的做法用在「輔助使用」上也有效。[safari-browser#400](https://github.com/PsychQuant/safari-browser/issues/400) 從一個沒有權限的程式啟動，改由自己負責之後就能用自己的授權；用同一個簽章換掉檔案，授權還在。
+- 沒有驗證：更新 macOS 之後授權是否保留；其他 macOS 版本。
 - 量測與討論：[che-apple-mail-mcp#772](https://github.com/PsychQuant/che-apple-mail-mcp/issues/772)。同一個原因的行事曆版本：[che-ical-mcp#343](https://github.com/PsychQuant/che-ical-mcp/issues/343)。
