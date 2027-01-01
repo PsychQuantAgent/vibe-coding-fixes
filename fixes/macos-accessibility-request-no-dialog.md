@@ -45,13 +45,16 @@ log show --last 1m --info --style compact \
    ```
 
 2. 在「最近要求」底下選那個程式。
-3. 系統會問要給多大的權限。按「**選擇 App**」，再按「＋」加入需要控制的那個 App。另一個按鈕「覆蓋系統防護」會讓它控制整部 Mac，通常不需要。
+3. 系統會問要給多大的權限。按「**選擇 App**」，再按「＋」加入需要控制的那個 App。另一個按鈕「覆蓋系統防護」會讓它控制整部 Mac，只有下面這種情況才需要。
 4. 用 Touch ID 或密碼確認，按「完成」。
+
+**只給一個 App 不夠的情況**：程式要操作「打開」或「儲存」視窗。那個視窗就算出現在 Safari 裡，也是 macOS 的另一個程式（`com.apple.appkit.xpc.openAndSavePanelService`）畫的，不算 Safari 的。這時要給整部 Mac，或改用不必開那個視窗的做法。
 
 **寫程式的人要改的**：
 
 - 照樣送出要求，因為這樣程式才會出現在「最近要求」裡；但說明文字要改成上面的步驟，不要再說「會跳出視窗」。
-- 檢查權限時，用 `kAXTrustedCheckOptionTargetBundleIdentifier` 指名要控制的 App。這個選項在舊版系統不存在，要先確認找得到才用。
+- 檢查權限時，用 `kAXTrustedCheckOptionTargetBundleIdentifier` 指名要控制的 App。這個選項在舊版系統不存在，要先確認找得到才用。不指名的舊問法，只要給過任何一個 App 就會回答「有」。
+- 會用到「打開」或「儲存」視窗的功能，動手前先指名問 `com.apple.appkit.xpc.openAndSavePanelService`。不先問的話，視窗會打開，程式卻讀不到也關不掉它。
 
 ## 走錯過的路
 
@@ -59,12 +62,14 @@ log show --last 1m --info --style compact \
 - **改成只要求一個 App，以為這樣就會跳視窗。** SDK 的說明看起來像是這樣，實測仍被拒絕。
 - **以為是單一執行檔的關係，包成有簽章的 `.app` 再試。** 查詢得到的答案一樣是拒絕。用較舊或較新的 SDK 編譯也一樣。
 - **打算請使用者按「＋」之後自己輸入執行檔的路徑，並給「控制整部 Mac」。** 打開選單才發現「最近要求」裡已經有這個程式，而且可以只給一個 App。
+- **以為只給 Safari 就什麼都能做，並且寫進說明。** 讀頁面、截圖、關對話框都正常，直到測到要開「儲存」視窗的功能才發現不夠。
 
 ## 證據與來源
 
 - 2027-01-01，macOS 27.4，繁體中文介面。「27.3 開始」是從 SDK 對新選項的標示看的。程式是以 Developer ID 簽章、沒有公證的單一執行檔 `safari-browser`。
 - 照上面的步驟只給 Safari 之後，從一個沒有任何權限的程式啟動 `safari-browser`：讀頁面、截圖、看到並關掉網頁的對話框都成功，系統沒有再詢問。用同一個簽章重新編譯、換掉檔案之後，權限還在。
-- 「只給一個 App」是否足夠透過 System Events 送按鍵：沒有驗證。
+- 只給 Safari 時，從列印面板存 PDF 兩次都失敗，「儲存」視窗留在畫面上；給整部 Mac 時兩次都成功。視窗屬於哪個程式，是用 `AXUIElementGetPid` 量的。
+- 「只給一個 App」是否足夠透過 System Events 按選單：沒有驗證。
 - 為什麼「只控制指定的 App」會被規則拒絕：原因未查出。27.3 與其他版本沒有實測，英文介面的用字也沒有確認。
 - 「最近要求」是哪一次呼叫放進去的沒有釐清：只查詢、不要求的測試程式也出現在裡面。
 - 量測與討論：[safari-browser#400](https://github.com/PsychQuant/safari-browser/issues/400)。權限要給哪個程式，見 [MCP server 在背景 session 裡沒有「輔助使用」權限](macos-accessibility-background-session.md)。
