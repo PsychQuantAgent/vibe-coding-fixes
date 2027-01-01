@@ -25,11 +25,11 @@ MCP 有內建的做法，叫 **elicitation**（徵詢）：server 在執行途�
 看工具的參數裡有沒有 `confirm`、`force`、`approved` 這類欄位，再看程式有沒有送出 elicitation：
 
 ```bash
-grep -rniE '(confirm|confirmed|force|approved)("|: *(z\.|\{|bool))' Sources/ src/
+grep -rniE '(confirm|force|approve)[a-z_]*["'"'"']?\??(:|,|=)' Sources/ src/
 grep -rniE 'elicit' Sources/ src/
 ```
 
-第一個有結果、第二個沒有，就是這個問題。
+這只是找候選。是不是這個問題，要看每個工具：有這種參數，而且只靠它決定要不要執行，就是。別的工具有用 elicitation，不代表這個工具也有。
 
 ## 解法
 
@@ -37,6 +37,7 @@ grep -rniE 'elicit' Sources/ src/
 2. 只有答案是 `accept` 才執行。`decline`、`cancel`、逾時、連線中斷都不執行。
 3. **自己檢查用戶端能不能跳視窗**（`capabilities.elicitation.form`；只宣告空的 `elicitation: {}` 也算支援表單），不能就不執行，改為告訴本人可以自己執行的指令。不要當成同意。
 4. 同意之後、執行之前再讀一次現在的狀態，和問的時候不一樣就停下。
+5. 2026-07-28 版的協定，問到一半的狀態（`requestState`）由用戶端保管再帶回來。用它決定要不要執行時，規格要求加上防竄改的保護，例如 HMAC。
 
 登入第三方帳號用它的網址模式（URL mode），由本人在瀏覽器登入。規格明文禁止用表單問密碼、金鑰或權杖。
 
